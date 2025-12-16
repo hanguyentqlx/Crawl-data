@@ -36,12 +36,12 @@ async function autoScroll(page) {
     try {
         console.log("--- TOOL CÀO TRẮC NGHIỆM (AUTO LOGIN + CLEAN TEXT) ---");
         
-        const targetUrl = await askQuestion("👉 Nhập Link bài trắc nghiệm: ");
+        const targetUrl = await askQuestion("Nhập Link bài trắc nghiệm: ");
         rl.close();
 
-        if (!targetUrl) { console.error("❌ Thiếu Link!"); return; }
+        if (!targetUrl) { console.error("Thiếu Link!"); return; }
 
-        console.log("⏳ Khởi động trình duyệt...");
+        console.log(" Khởi động trình duyệt...");
         const browser = await puppeteer.launch({ 
             headless: false,
             defaultViewport: null,
@@ -51,7 +51,7 @@ async function autoScroll(page) {
 
         // --- XỬ LÝ LOGIN ---
         if (fs.existsSync(COOKIE_FILE)) {
-            console.log(`🍪 Đang đọc cookie từ '${COOKIE_FILE}'...`);
+            console.log(` Đang đọc cookie từ '${COOKIE_FILE}'...`);
             const cookieContent = fs.readFileSync(COOKIE_FILE, 'utf8');
             try {
                 const cookiesJSON = JSON.parse(cookieContent);
@@ -64,28 +64,28 @@ async function autoScroll(page) {
                     httpOnly: c.httpOnly
                 }));
                 await page.setCookie(...validCookies);
-                console.log(`✅ Đã nạp ${validCookies.length} cookies.`);
+                console.log(` Đã nạp ${validCookies.length} cookies.`);
             } catch (err) {
-                console.error("⚠️ Lỗi file JSON:", err.message);
+                console.error(" Lỗi file JSON:", err.message);
             }
         }
 
-        console.log(`🚀 Đang vào link: ${targetUrl}`);
+        console.log(` Đang vào link: ${targetUrl}`);
         await page.goto(targetUrl, { waitUntil: 'networkidle2', timeout: 60000 });
 
-        console.log("👀 Đang tìm câu hỏi...");
+        console.log(" Đang tìm câu hỏi...");
         try {
             await page.waitForSelector('.qtext', { timeout: 20000 });
         } catch (e) {
-            console.warn("⚠️ Cảnh báo: Chưa thấy .qtext (Kiểm tra lại đăng nhập).");
+            console.warn(" Cảnh báo: Chưa thấy .qtext (Kiểm tra lại đăng nhập).");
         }
 
-        console.log("⬇️ Đang cuộn trang...");
+        console.log(" Đang cuộn trang...");
         await autoScroll(page);
         await new Promise(r => setTimeout(r, 2000)); 
 
         // --- CÀO DỮ LIỆU ---
-        console.log("⛏️ Đang xử lý dữ liệu...");
+        console.log(" Đang xử lý dữ liệu...");
         const data = await page.evaluate(() => {
             const questions = document.querySelectorAll('.qtext');
             const answers = document.querySelectorAll('.rightanswer');
@@ -127,11 +127,12 @@ async function autoScroll(page) {
         });
 
         fs.writeFileSync(OUTPUT_FILE, csvContent, 'utf8');
-        console.log(`✅ HOÀN TẤT! Đã lưu ${data.length} câu vào '${OUTPUT_FILE}'`);
+        console.log(` HOÀN TẤT! Đã lưu ${data.length} câu vào '${OUTPUT_FILE}'`);
 
         await browser.close();
 
     } catch (error) {
-        console.error("❌ LỖI:", error);
+        console.error(" LỖI:", error);
     }
+
 })();
